@@ -28,6 +28,7 @@ function calcSvg(){const w=walls; const dark='#0F1F2E'; const light='#C9CED3';
     '<rect x="40" y="72" width="120" height="30" fill="none" stroke="'+light+'" stroke-dasharray="3 3"/>')+
    '<text x="100" y="45" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="9" fill="#fff" opacity=".8">'+(size==='3x6'?'3 × 6 m':'3 × 3 m')+'</text>';}
 function renderCalc(){
+  if(!T.sold(size,walls)) walls=1;
   const u=unitPrice(size,walls); const n=Math.max(qty,1);
   if($('#calcUnit')){ /* prisberegneren findes kun på /reklametelte/ */
   $('#calcUnit').textContent=fmt(u); $('#calcIncl').textContent=fmtIncl(u);
@@ -36,9 +37,9 @@ function renderCalc(){
   $('#calcSvg').innerHTML=calcSvg();
   }
   $$('#sizeOpts .opt,#qSize .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===size));
-  $$('#wallOpts .opt,#qWalls .opt').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===walls));
+  $$('#wallOpts .opt,#qWalls .opt').forEach(b=>{b.hidden=!T.sold(size,b.dataset.w); b.setAttribute('aria-pressed',+b.dataset.w===walls)});
   $$('#calcQty .opt').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===qty));
-  const tb=$('#priceTabBody'); if(tb) tb.innerHTML=T.variants.filter(v=>!v.hidden).map(v=>'<tr'+(v.id===walls?' class="on"':'')+'><td>'+v.name+'</td><td class="right num">'+fmt(unitPrice('3x3',v.id))+'</td><td class="right num">'+fmt(unitPrice('3x6',v.id))+'</td></tr>').join('');
+  const tb=$('#priceTabBody'); if(tb) tb.innerHTML=T.variants.filter(v=>!v.hidden).map(v=>'<tr'+(v.id===walls?' class="on"':'')+'><td>'+v.name+'</td><td class="right num">'+(T.sold('3x3',v.id)?fmt(unitPrice('3x3',v.id)):'–')+'</td><td class="right num">'+(T.sold('3x6',v.id)?fmt(unitPrice('3x6',v.id)):'–')+'</td></tr>').join('');
   // sync configurator summary + quote summary
   qSummary();
 }
