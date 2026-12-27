@@ -47,6 +47,9 @@ for key, (path, title, desc, ogt) in PAGES.items():
     for other in PAGES:
         if other != key: s = block(other).sub("", s)
     s = s.replace('<div class="page" data-page="%s" hidden>' % key, '<div class="page" data-page="%s">' % key)
+    # spørgsmål, der kun hører til på nogle sider: <details data-for="telte home">
+    s = re.sub(r'[ \t]*<details data-for="([^"]*)">(.*?</details>\n)',
+               lambda m: "      <details>" + m.group(2) if key in m.group(1).split() else "", s, flags=re.S)
     s = s.replace("<body>", '<body data-page="%s">' % key, 1)
     url = BASE + path
     s = meta(s, r'(<title>).*?(</title>)', title)
