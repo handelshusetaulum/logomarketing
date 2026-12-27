@@ -115,6 +115,7 @@ $$('.showmore').forEach(b=>b.addEventListener('click',()=>{const box=b.parentEle
 const tentBlock=$('#tentBlock');
 function setTent(on){tentBlock.dataset.on=on?'1':'0'; $('#tentOn').setAttribute('aria-pressed',on); $('#tentOff').setAttribute('aria-pressed',!on); $('#qColorField').hidden=!on; setQty(on?Math.max(qty,1):0)}
 $('#tentOn').addEventListener('click',()=>setTent(true)); $('#tentOff').addEventListener('click',()=>setTent(false));
+class Besked extends Error{} // en fejl med en tekst, kunden må se
 form.addEventListener('submit',async e=>{
   e.preventDefault(); const err=$('#qErr'); const org=$('#qOrg').value.trim(), name=$('#qName').value.trim(), mail=$('#qMail').value.trim();
   if(!org||!name||!/.+@.+\..+/.test(mail)){err.hidden=false; err.textContent='Vi mangler forening/virksomhed, navn og en gyldig e-mail for at kunne sende tilbuddet.'; return}
@@ -122,21 +123,21 @@ form.addEventListener('submit',async e=>{
   err.hidden=true;
   const btn=form.querySelector('button[type=submit]'); btn.disabled=true; btn.textContent='Sender …';
   try{
-    const sb=window.LM_SUPABASE; if(!sb) throw new Error('Supabase ikke konfigureret');
     const id=(crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
-    let logo_path=null; const f=$('#qLogo').files[0];
-    if(f && f.size<15*1024*1024){
-      const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'_'); const path=id+'/'+safe;
-      const up=await sb.storage.from('logos').upload(path,f,{upsert:false});
-      if(!up.error) logo_path=path; else console.warn('Logo-upload fejlede',up.error);
-    }
-    const lead={id,org,name,email:mail,phone:$('#qTel').value.trim(),event_name:$('#qEvent').value.trim(),event_date:$('#qDate').value||null,color:$('#qColor').value,
-      tent_qty:qty,tent_size:size,tent_walls:walls,items:[...state.merch],message:$('#qMsg').value.trim(),sponsor:$('#qSponsor').value.trim(),logo_path,
-      est_value:qty>0?unitPrice(size,walls)*Math.max(qty,1):0,source:'logomarketing.dk'};
-    const {error}=await sb.rpc('submit_lead',{p:lead}); if(error) throw error;
+    const f=$('#qLogo').files[0];
+    if(f && f.size>20*1024*1024) throw new Besked('Logoet er over 20 MB. Send forespørgslen uden, og mail logoet til info@logomarketing.dk.');
+    // Forespørgslen går til vores egen server, som lægger den i ordresystemet (server/forespoergsel.php).
+    const body=new FormData();
+    body.append('data',JSON.stringify({id,org,name,email:mail,phone:$('#qTel').value.trim(),eventName:$('#qEvent').value.trim(),eventDate:$('#qDate').value||null,color:$('#qColor').value,
+      tentQty:qty,tentSize:size,tentWalls:walls,items:[...state.merch],message:$('#qMsg').value.trim(),sponsor:$('#qSponsor').value.trim(),
+      estDkk:qty>0?unitPrice(size,walls)*Math.max(qty,1):0,cameFrom:'logomarketing.dk'+location.pathname}));
+    if(f) body.append('logo',f);
+    const res=await fetch('/server/forespoergsel.php',{method:'POST',body});
+    const svar=await res.json().catch(()=>null);
+    if(!res.ok||!svar||!svar.ok) throw new Besked(svar&&svar.fejl||'');
     showStep(4);
   }catch(ex){
-    console.error(ex); err.hidden=false; err.textContent='Noget gik galt, da vi skulle sende. Prøv igen – eller skriv direkte til info@logomarketing.dk.';
+    console.error(ex); err.hidden=false; err.textContent=ex instanceof Besked&&ex.message||'Noget gik galt, da vi skulle sende. Prøv igen – eller skriv direkte til info@logomarketing.dk.';
   }finally{ btn.disabled=false; btn.textContent='Send – få mockup og tilbud'; }
 });
 
