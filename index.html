@@ -22,9 +22,9 @@
 <link rel="icon" href="/assets/img/logomarketing-ikon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Archivo:wdth,wght@75..100,400..700&family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261226a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261227c">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-<script src="/assets/js/config.js?v=20261226a" defer></script>
+<script src="/assets/js/config.js?v=20261227c" defer></script>
 </head>
 <body data-page="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -64,9 +64,8 @@
       <h1 style="margin-top:.6rem">Dit logo.<br>Ude i <em>virkeligheden.</em></h1>
       <p class="lede" style="margin-top:1.2rem">Telte, der ses på afstand. Dogtags og patches, der kommer med hjem. Alt det andet med logo på – til priser, der er til at forsvare. Fra Aulum, til hele landet.</p>
       <div class="hero-cta">
-        <a class="btn btn-ink" href="/reklametelte/">Reklametelte</a>
-        <a class="btn btn-ink" href="/dogtags/">Dogtags</a>
-        <a class="btn btn-ghost" href="/merchandise/">Merchandise</a>
+        <a class="btn btn-signal" href="#tilbud">Få tilbud og gratis mockup</a>
+        <a class="btn btn-ghost" href="/reklametelte/">Se reklametelte</a>
       </div>
       <div class="promise">
         <svg width="22" height="22"><use href="#ok"/></svg>
@@ -75,11 +74,12 @@
     </div>
     <div class="mosaic" aria-label="Eksempler på produkter fra LogoMarketing">
       <div class="mt photo wide2"><img src="/assets/img/telt.jpg" alt="3x3 reklametelt med fuldt tryk på tag og bagvæg"><span class="on-photo">Reklametelt 3×3 · tag + bagvæg</span></div>
-      <div class="mt photo tall"><img src="/assets/img/dogtags.jpg" alt="Lasergraverede dogtags med kæde og silencer"><span class="on-photo">Dogtags · graveret i Aulum</span></div>
+      <div class="mt photo tall"><img src="/assets/img/dogtags-graveret-hoej.jpg" alt="Eksempel på dogtags med graveret logo, navn og nummer"><span class="on-photo">Dogtags · eksempel</span></div>
       <div class="mt photo"><img src="/assets/img/keyhanger.jpg" alt="Keyhanger med fuldt tryk"><span class="on-photo">Keyhanger</span></div>
-      <div class="mt photo"><img src="/assets/img/patch-pvc.jpg" alt="PVC-patch med rævelogo i 3D-relief"><span class="on-photo">PVC-patch</span></div>
-      <div class="mt photo"><img src="/assets/img/patch-vaevet.jpg" alt="Vævet patch med rævelogo"><span class="on-photo">Vævet patch</span></div>
-      <div class="mt photo"><img src="/assets/img/halsedisse.jpg" alt="Halsedisse med gentaget logo"><span class="on-photo">Halsedisse</span></div>
+      <div class="mt photo"><img src="/assets/img/patch-pvc-2.jpg" alt="Rund PVC-patch med logo i 3D-relief"><span class="on-photo">PVC-patch</span></div>
+      <div class="mt photo"><img src="/assets/img/patch-vaevet-2.jpg" alt="Vævet patch med Dannebrog"><span class="on-photo">Vævet patch</span></div>
+      <div class="mt photo"><img src="/assets/img/halsedisse-2.jpg" alt="Halsedisse med gentaget logo"><span class="on-photo">Halsedisse</span></div>
+      <div class="mt photo contain"><img src="/assets/img/supercard.jpg" alt="SuperCard multiværktøj med logo"><span class="on-photo">SuperCard</span></div>
     </div>
   </div>
 </header>
@@ -98,7 +98,7 @@
   <div class="wrap">
     <div class="pillars">
       <a class="pillar" href="/reklametelte/">
-        <div class="pillar-vis photo"><img src="/assets/img/telt.jpg" alt="Reklametelt 3x3 med tryk på tag og bagvæg"></div>
+        <div class="pillar-vis photo"><img src="/assets/img/telt-taglogo.jpg" alt="Logo trykt på taget af et reklametelt"></div>
         <div class="pillar-body">
           <p class="eyebrow">Reklametelte</p>
           <h2>Det, folk ser fra parkeringspladsen.</h2>
@@ -107,7 +107,7 @@
         </div>
       </a>
       <a class="pillar" href="/dogtags/">
-        <div class="pillar-vis photo"><img src="/assets/img/dogtags.jpg" alt="Lasergraverede dogtags"></div>
+        <div class="pillar-vis photo"><img src="/assets/img/dogtags-graveret.jpg" alt="Eksempel på dogtags med graveret logo, navn og nummer"></div>
         <div class="pillar-body">
           <p class="eyebrow">Lasergraverede dogtags</p>
           <h2>Det, folk tager med hjem.</h2>
@@ -222,11 +222,11 @@
           <div class="opts" id="qAcc" role="group"><button type="button" class="opt" data-m="Sandsække" aria-pressed="false">Sandsække</button><button type="button" class="opt" data-m="Barduner og jordspyd" aria-pressed="false">Barduner og jordspyd</button></div></div></div>
         <div class="field"><label>Dogtags og graveret metal</label>
           <div class="opts" id="qLaser" role="group">
-            <button type="button" class="opt" data-m="Logodogtags" aria-pressed="false">Dogtags</button><button type="button" class="opt" data-m="SuperCard" aria-pressed="false">SuperCard</button><button type="button" class="opt" data-m="Metalnøgleringe (graveret)" aria-pressed="false">Metalnøgleringe</button><button type="button" class="opt" data-m="Skilte / plaketter" aria-pressed="false">Skilte</button><button type="button" class="opt" data-m="Graverede gaver" aria-pressed="false">Gaver</button><button type="button" class="opt" data-m="Gravering på eget produkt" aria-pressed="false">Eget produkt</button>
+            <button type="button" class="opt" data-m="Logodogtags" aria-pressed="false">Dogtags</button><button type="button" class="opt" data-m="SuperCard" aria-pressed="false">SuperCard</button><button type="button" class="opt" data-m="Metalnøgleringe (graveret)" aria-pressed="false">Metalnøgleringe</button><button type="button" class="opt extra" data-m="Skilte / plaketter" aria-pressed="false">Skilte</button><button type="button" class="opt extra" data-m="Graverede gaver" aria-pressed="false">Gaver</button><button type="button" class="opt extra" data-m="Gravering på eget produkt" aria-pressed="false">Eget produkt</button><button type="button" class="opt showmore">+ Vis flere</button>
           </div></div>
         <div class="field"><label>Merchandise</label>
           <div class="opts" id="qMerch" role="group">
-            <button type="button" class="opt" data-m="Vævede patches" aria-pressed="false">Vævede patches</button><button type="button" class="opt" data-m="PVC-patches" aria-pressed="false">PVC-patches</button><button type="button" class="opt" data-m="Logosolbriller" aria-pressed="false">Solbriller</button><button type="button" class="opt" data-m="Halsedisser" aria-pressed="false">Halsedisser</button><button type="button" class="opt" data-m="Beachflag" aria-pressed="false">Beachflag</button><button type="button" class="opt" data-m="Kuglepenne" aria-pressed="false">Kuglepenne</button><button type="button" class="opt" data-m="Midlertidige tatoveringer" aria-pressed="false">Tatoveringer</button><button type="button" class="opt" data-m="Keyhangers" aria-pressed="false">Keyhangers</button><button type="button" class="opt" data-m="Sporks" aria-pressed="false">Sporks</button><button type="button" class="opt" data-m="Nøgleringe" aria-pressed="false">Nøgleringe</button><button type="button" class="opt" data-m="Roll-ups" aria-pressed="false">Roll-ups</button><button type="button" class="opt" data-m="Drikkedunke" aria-pressed="false">Drikkedunke</button><button type="button" class="opt" data-m="Andet (beskriv i besked)" aria-pressed="false">Andet</button>
+            <button type="button" class="opt" data-m="Vævede patches" aria-pressed="false">Vævede patches</button><button type="button" class="opt" data-m="PVC-patches" aria-pressed="false">PVC-patches</button><button type="button" class="opt" data-m="Keyhangers" aria-pressed="false">Keyhangers</button><button type="button" class="opt" data-m="Logosolbriller" aria-pressed="false">Solbriller</button><button type="button" class="opt" data-m="Kuglepenne" aria-pressed="false">Kuglepenne</button><button type="button" class="opt" data-m="Andet (beskriv i besked)" aria-pressed="false">Andet</button><button type="button" class="opt extra" data-m="Halsedisser" aria-pressed="false">Halsedisser</button><button type="button" class="opt extra" data-m="Beachflag" aria-pressed="false">Beachflag</button><button type="button" class="opt extra" data-m="Midlertidige tatoveringer" aria-pressed="false">Tatoveringer</button><button type="button" class="opt extra" data-m="Sporks" aria-pressed="false">Sporks</button><button type="button" class="opt extra" data-m="Nøgleringe" aria-pressed="false">Nøgleringe</button><button type="button" class="opt extra" data-m="Roll-ups" aria-pressed="false">Roll-ups</button><button type="button" class="opt extra" data-m="Drikkedunke" aria-pressed="false">Drikkedunke</button><button type="button" class="opt showmore">+ Vis flere</button>
           </div></div>
         <div class="qnav"><span></span><button type="button" class="btn btn-ink" data-next>Næste: Hvornår?</button></div>
       </div>
@@ -238,7 +238,7 @@
           <div class="field"><label for="qEvent">Anledning</label><input type="text" id="qEvent" placeholder="Byfest, sæsonstart, messe …"></div>
         </div>
         <div id="qDateHint" class="verdict" hidden></div>
-        <div class="field" style="margin-top:1rem"><label for="qColor">Dugfarve (hvis telt)</label>
+        <div class="field" id="qColorField" style="margin-top:1rem"><label for="qColor">Dugfarve</label>
           <select id="qColor"><option>Navy</option><option>Sort</option><option>Rød</option><option>Grøn</option><option>Orange</option><option>Blå</option><option>Hvid</option><option>Anden farve – skriv i besked</option></select></div>
         <div class="qnav"><button type="button" class="btn btn-ghost" data-prev>Tilbage</button><button type="button" class="btn btn-ink" data-next>Næste: Hvem er I?</button></div>
       </div>
@@ -287,6 +287,6 @@
 </footer>
 </div><!-- /site -->
 
-<script src="/assets/js/site.js?v=20261226a" defer></script>
+<script src="/assets/js/site.js?v=20261227c" defer></script>
 </body>
 </html>

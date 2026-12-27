@@ -82,10 +82,11 @@ const state={merch:new Set(),logoName:''};
 function syncMerch(){
   $$('.add').forEach(b=>{const on=state.merch.has(b.dataset.m); b.setAttribute('aria-pressed',on); b.textContent=on?'✓ Med i tilbud':'+ Tilføj'});
   $$('.add2').forEach(b=>b.setAttribute('aria-pressed',state.merch.has(b.dataset.m)));
-  $$('#qMerch .opt, #qLaser .opt, #qAcc .opt').forEach(b=>b.setAttribute('aria-pressed',state.merch.has(b.dataset.m)));
+  $$('#qMerch .opt[data-m], #qLaser .opt[data-m], #qAcc .opt').forEach(b=>b.setAttribute('aria-pressed',state.merch.has(b.dataset.m)));
+  $$('#qMerch,#qLaser').forEach(box=>{if($('.extra[aria-pressed=true]',box)) showMore(box)});
   qSummary();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.add,.add2,#qMerch .opt,#qLaser .opt,#qAcc .opt'); if(!b) return; const m=b.dataset.m; state.merch.has(m)?state.merch.delete(m):state.merch.add(m); syncMerch()});
+document.addEventListener('click',e=>{const b=e.target.closest('.add,.add2,#qMerch .opt[data-m],#qLaser .opt[data-m],#qAcc .opt'); if(!b) return; const m=b.dataset.m; state.merch.has(m)?state.merch.delete(m):state.merch.add(m); syncMerch()});
 
 /* ---------- Quote form ---------- */
 let step=1; const form=$('#qform');
@@ -107,11 +108,13 @@ function qSummary(){
   h+='<div class="tot"><span>Vejledende, ekskl. moms og fragt</span><b class="num">'+(qty>0?fmt(u*n)+(qty>=4?' +':''):'–')+'</b></div>';
   s.innerHTML=h;
 }
-/* Telt til/fra i formularen – formularen starter uden telt */
+/* "Vis flere" i formularen. Er et gemt valg slået til, foldes listen altid ud */
+function showMore(box){box.classList.add('all'); $('.showmore',box).hidden=true}
+$$('.showmore').forEach(b=>b.addEventListener('click',()=>{const box=b.parentElement; showMore(box); $('.extra',box).focus()}));
+/* Telt til/fra i formularen – kun teltsiden og foreningssiden starter med telt */
 const tentBlock=$('#tentBlock');
-function setTent(on){tentBlock.dataset.on=on?'1':'0'; $('#tentOn').setAttribute('aria-pressed',on); $('#tentOff').setAttribute('aria-pressed',!on); setQty(on?Math.max(qty,1):0)}
+function setTent(on){tentBlock.dataset.on=on?'1':'0'; $('#tentOn').setAttribute('aria-pressed',on); $('#tentOff').setAttribute('aria-pressed',!on); $('#qColorField').hidden=!on; setQty(on?Math.max(qty,1):0)}
 $('#tentOn').addEventListener('click',()=>setTent(true)); $('#tentOff').addEventListener('click',()=>setTent(false));
-setTent(PAGE==='telte');
 form.addEventListener('submit',async e=>{
   e.preventDefault(); const err=$('#qErr'); const org=$('#qOrg').value.trim(), name=$('#qName').value.trim(), mail=$('#qMail').value.trim();
   if(!org||!name||!/.+@.+\..+/.test(mail)){err.hidden=false; err.textContent='Vi mangler forening/virksomhed, navn og en gyldig e-mail for at kunne sende tilbuddet.'; return}
@@ -142,6 +145,6 @@ function toAnchor(){const id=location.hash.slice(1); const el=id&&document.getEl
 window.addEventListener('hashchange',toAnchor);
 if($('#burger')) $('#burger').addEventListener('click',()=>{const nl=$('#navLinks'); const o=nl.classList.toggle('open'); $('#burger').setAttribute('aria-expanded',o)});
 $$('#navLinks a').forEach(a=>a.addEventListener('click',()=>{$('#navLinks').classList.remove('open')}));
-setQty(1); syncMerch();
+setTent(PAGE==='telte'||PAGE==='foreninger'); syncMerch(); // de andre sider starter uden telt
 })();
 
