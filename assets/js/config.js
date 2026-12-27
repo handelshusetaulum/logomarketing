@@ -26,9 +26,12 @@ window.LM_TENT = {
     { id: 5, short: "Lukket",    name: "Lukket – alle 4 vægge" }
   ],
   prices: {
-    "3x3": [4999, 5999, 6799, 6999, 7299, 7999],
+    "3x3": [4999, 4999, 6799, 6999, 7299, 7999],
     "3x6": [7999, 8999, 9999, 10499, 10999, 11999]
   },
+  // Varianter, der ikke sælges i en størrelse. Prisen bliver stående af hensyn til gamle forespørgsler i admin.
+  notSold: { "3x3": [0] },
+  sold: function (size, v) { return (this.notSold[size] || []).indexOf(+v) === -1; },
   price: function (size, v) { var P = this.prices[size] || this.prices["3x3"]; var i = Math.max(0, Math.min(5, +v || 0)); return P[i]; },
   label: function (v) { var x = this.variants[Math.max(0, Math.min(5, +v || 0))]; return x ? x.name : ""; }
 };
