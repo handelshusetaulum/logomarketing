@@ -18,7 +18,7 @@ PAGES = {
    "Reklametelt 3×3 eller 3×6 m med jeres design på tag og vægge. Fra 4.999 kr. ekskl. moms med transporttaske og designopsætning. Gratis mockup inden 2 hverdage.",
    "Reklametelte med jeres logo – én pris, ingen tillæg"),
  "laser": ("/dogtags/", "Dogtags med logo – lasergraveret i Aulum | LogoMarketing",
-   "Dogtags i rustfrit stål, lasergraveret på egne maskiner i Aulum. Logo, navn og nummer på hvert stykke uden merpris. Fra 20 stk. Korrektur inden 2 hverdage.",
+   "Dogtags i metal, lasergraveret på egne maskiner i Aulum. Logo, navn og nummer på hvert stykke uden merpris. Fra 20 stk. Korrektur inden 2 hverdage.",
    "Dogtags med logo – graveret her, ikke trykt derude"),
  "merch": ("/merchandise/", "Merchandise med logo til foreninger og virksomheder | LogoMarketing",
    "Patches, halsedisser, solbriller, beachflag, roll-ups, kuglepenne og meget mere med jeres logo. Én kontakt, én mockup og ét samlet tilbud.",
@@ -47,6 +47,9 @@ for key, (path, title, desc, ogt) in PAGES.items():
     for other in PAGES:
         if other != key: s = block(other).sub("", s)
     s = s.replace('<div class="page" data-page="%s" hidden>' % key, '<div class="page" data-page="%s">' % key)
+    # spørgsmål, der kun hører til på nogle sider: <details data-for="telte home">
+    s = re.sub(r'[ \t]*<details data-for="([^"]*)">(.*?</details>\n)',
+               lambda m: "      <details>" + m.group(2) if key in m.group(1).split() else "", s, flags=re.S)
     s = s.replace("<body>", '<body data-page="%s">' % key, 1)
     url = BASE + path
     s = meta(s, r'(<title>).*?(</title>)', title)
