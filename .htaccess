@@ -40,6 +40,7 @@ DirectoryIndex index.html
   RewriteRule ^wp-content/ https://%{HTTP_HOST}/ [R=301,L]
 
   # Filer i repoet, der ikke skal kunne hentes
+  RewriteRule ^server/(hub\.php|\..*)$ - [F,L]
   RewriteRule ^(supabase/|tools/|brand/|deploy\.sh|\.cpanel\.yml|.*\.md$) - [F,L]
 </IfModule>
 

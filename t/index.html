@@ -9,14 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Archivo:wdth,wght@75..100,400..700&family=Archivo+Black&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css?v=20261226a">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="../assets/js/config.js?v=20261226a"></script>
 <style>
 .qwrap{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,40px)}
 .qcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(20px,3.5vw,36px);margin-top:1.4rem}
 .mock{border-radius:10px;overflow:hidden;background:var(--canvas-2);margin-bottom:1.4rem}
 .mock img{width:100%;display:block}
-.qt{width:100%;border-collapse:collapse;font-size:.95rem}
+.qt{width:100%;min-width:0;border-collapse:collapse;font-size:.95rem}
 .qt th,.qt td{padding:.7rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .qt th{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .qt .r{text-align:right;white-space:nowrap}
@@ -29,7 +27,7 @@
 .track h2{font-size:1.15rem;margin:0 0 .2rem}
 .track .sub{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
 .otl{list-style:none;padding:0;margin:0}
-.otl li{text-align:left;display:grid;grid-template-columns:22px 1fr;gap:.7rem;padding:.35rem 0 .55rem;position:relative}
+.otl li{text-align:left;display:grid;grid-template-columns:22px minmax(0,1fr);gap:.7rem;padding:.35rem 0 .55rem;position:relative}
 .otl li::before{content:"";position:absolute;left:10px;top:24px;bottom:-4px;width:2px;background:var(--line)}
 .otl li:last-child::before{display:none}
 .otl .odot{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:.7rem;font-weight:700;color:#fff}
@@ -48,6 +46,15 @@
 .approve{margin:.8rem 0 .4rem;padding:1rem;background:#fff;border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:8px}
 .approve p{font-size:.88rem;color:var(--muted);margin:.3rem 0 .6rem;line-height:1.5}
 .approve input{margin:.2rem 0 .7rem}
+.bill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem .9rem;max-width:560px;margin-top:.9rem}
+.bill label{display:block;font-size:.86rem;font-weight:600}
+.bill input{margin:.25rem 0 .7rem;font-weight:400}
+.bill .w{grid-column:1/-1}
+.bill h3{grid-column:1/-1;margin:.6rem 0 .3rem;font-size:1rem}
+.bill small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+@media(max-width:520px){.bill{grid-template-columns:1fr}}
+@media(max-width:480px){.qt th:nth-child(3),.qt td.st{display:none}}
+.approve .btn{margin-bottom:.5rem;max-width:100%;white-space:normal}
 .qsum{margin-top:1.4rem}
 .qsum summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:.4rem 0}
 </style>
@@ -59,74 +66,108 @@
   <p style="margin-top:1.4rem;font-size:.85rem;color:var(--muted)">LogoMarketing · Aulum · CVR 38147331 · <a href="mailto:info@logomarketing.dk">info@logomarketing.dk</a> · 97 47 31 78 · <a href="/handelsbetingelser/">Handelsbetingelser</a></p>
 </div>
 <script>
-(async function(){
+(function(){
   const $=s=>document.querySelector(s); const app=$('#app');
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const fmt=n=>Math.round(+n||0).toLocaleString('da-DK')+' kr.';
-  const code=new URLSearchParams(location.search).get('k')||location.pathname.split('/').filter(Boolean).pop();
-  const sb=window.LM_SUPABASE; if(!sb){app.innerHTML='<p>Siden er ikke sat op endnu.</p>';return}
-  if(!code){app.innerHTML='<p>Der mangler en tilbudskode i linket.</p>';return}
-  // Hent KUN dette tilbud via koden (patch 005). Falder tilbage til den gamle metode, indtil patchen er kørt.
-  let {data:q,error}=await sb.rpc('get_quote',{p_code:code});
-  if(error){ ({data:q,error}=await sb.from('quotes').select('*').eq('code',code).maybeSingle()); }
-  if(error||!q){app.innerHTML='<h2>Vi kunne ikke finde tilbuddet</h2><p style="color:var(--muted);margin-top:.6rem">Tjek linket, eller skriv til <a href="mailto:info@logomarketing.dk">info@logomarketing.dk</a>.</p>';return}
-  sb.rpc('mark_quote_seen',{p_code:code});
-  const lines=q.lines||[]; const sub=lines.reduce((a,x)=>a+(+x.qty||0)*(+x.unit||0),0); const ship=+q.shipping||0; const tot=sub+ship; const moms=tot*0.25;
-  const expired=q.valid_until&&new Date(q.valid_until)<new Date(new Date().toDateString());
-  const accepted=q.status==='accepteret';
-  document.title=(accepted?'Jeres ordre – ':'Tilbud til ')+q.org+' – LogoMarketing';
-  const D=s=>s?new Date(String(s).slice(0,10)+'T00:00:00'):null;
-  const df=d=>d?d.toLocaleDateString('da-DK',{day:'numeric',month:'long'}):'';
-  const dfy=d=>d?d.toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'}):'';
+  // Beløb kommer i øre
+  const fmt=n=>(n/100).toLocaleString('da-DK',n%100?{minimumFractionDigits:2}:{})+' kr.';
+  const P=new URLSearchParams(location.search);
+  const code=P.get('k')||location.pathname.split('/').filter(Boolean).pop();
+  const preview=P.get('preview')==='1';
+  const D=s=>s?new Date(String(s).length===10?s+'T00:00:00':s):null;
+  const df=s=>s?D(s).toLocaleDateString('da-DK',{day:'numeric',month:'long'}):'';
+  const dfy=s=>s?D(s).toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'}):'';
+  const MAIL='<a href="mailto:info@logomarketing.dk">info@logomarketing.dk</a>';
+  const fil=f=>'/server/fil.php?k='+encodeURIComponent(code)+'&f='+encodeURIComponent(f.id);
 
-  // Ordre-tidslinje (kun når tilbuddet er accepteret) – data fra quote_status(), som kun udleverer status og datoer
-  let track='';
-  if(accepted){
-    const {data:s}=await sb.rpc('quote_status',{p_code:code}); const st=s||{};
-    const ORDER=['korrektur','godkendt','bestilt','modtaget','leveret','faktureret'];
-    const idx=st.prod_step?ORDER.indexOf(st.prod_step):-1;
-    const ev=D(st.event_date), eta=D(st.eta_date), ord=D(st.ordered_at), acc=st.accepted_at?new Date(st.accepted_at):null;
-    const proof=st.proof_url||'', pv=st.proof_version||1, pApproved=!!st.proof_approved_at, isPdf=/\.pdf($|\?)/i.test(proof);
-    const proofView=proof?(isPdf?'<a class="btn btn-ghost btn-sm" href="'+esc(proof)+'" target="_blank" rel="noopener">Åbn korrektur (PDF) ↗</a>':'<a href="'+esc(proof)+'" target="_blank" rel="noopener" class="proofimg"><img src="'+esc(proof)+'" alt="Korrektur v'+pv+'"></a>'):'';
-    const approveBox=(proof&&!pApproved&&idx<=0)?'<div class="approve" id="apr"><b>Er korrekturen, som den skal være?</b><p>Tjek logo, farver, tekst og stavning. Det, I godkender her, er det, der bliver produceret – vi kan ikke rette efter godkendelsen.</p><input type="text" id="aprName" placeholder="Dit navn" style="max-width:300px"><br><button class="btn btn-signal" id="aprBtn">Ja, korrekturen er godkendt</button> <a class="btn btn-ghost" href="mailto:info@logomarketing.dk?subject='+encodeURIComponent('Rettelser til korrektur – '+q.org)+'">Vi har rettelser</a><div id="aprMsg"></div></div>':'';
+  /** Siden henter og sender alt gennem vores egen server (server/tilbud.php). */
+  async function kald(handling,data){
+    let res,svar;
+    try{ res=await fetch('/server/tilbud.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kode:code,handling,data,preview})}); svar=await res.json(); }
+    catch(e){ return {fejl:'Der er ikke forbindelse lige nu. Prøv igen om lidt, eller ring til os på 97 47 31 78.',status:0}; }
+    return res.ok&&svar.tilbud?{q:svar.tilbud}:{fejl:svar.fejl||'Noget gik galt. Prøv igen.',status:res.status};
+  }
+  const vis=f=>f.pdf?'<p><a class="btn btn-ghost btn-sm" href="'+fil(f)+'" target="_blank" rel="noopener">Åbn PDF ↗</a></p>':'';
+
+  function faktura(q){
+    const b=q.billing, felt=(id,label,o='')=>'<label'+(o.includes('data-w')?' class="w"':'')+'>'+label+'<input type="text" id="'+id+'" '+o+'></label>';
+    return '<div class="bill"><h3>Hvor skal fakturaen hen?</h3>'+
+      felt('billName','Navn på fakturaen','data-w required maxlength="200" autocomplete="organization"')+
+      felt('billAddress','Adresse','data-w required maxlength="200" autocomplete="street-address"')+
+      felt('billZip','Postnummer','required maxlength="4" inputmode="numeric" autocomplete="postal-code"')+
+      felt('billCity','By','required maxlength="80" autocomplete="address-level2"')+
+      felt('billCvr','CVR-nummer <small>Hvis I har et</small>','inputmode="numeric" maxlength="11"')+
+      felt('billEan','EAN-nummer <small>Kun offentlige kunder</small>','inputmode="numeric" maxlength="17"')+
+      felt('billRef','Jeres reference <small>Hvis der skal stå noget bestemt på fakturaen</small>','data-w maxlength="100"')+
+      felt('billEmail','E-mail til fakturaen'+(b.email?' <small>Er den tom, sendes fakturaen til '+esc(b.email)+'</small>':''),'data-w maxlength="200" inputmode="email" autocomplete="email"'+(b.email?'':' required'))+
+      (b.needsPhone?felt('phone','Telefon','data-w required maxlength="20" inputmode="tel" autocomplete="tel"'):'')+'</div>';
+  }
+  const FELTER=['billName','billAddress','billZip','billCity','billCvr','billEan','billRef','billEmail','phone'];
+
+  function tidslinje(q){
+    const o=q.order, ORDER=['korrektur','godkendt','bestilt','modtaget','leveret'], idx=ORDER.indexOf(o.step);
+    const p=o.proof, ok=!!o.proofApprovedAt||idx>=1;
+    const godkend=p&&!ok?'<form class="approve" data-handling="godkend"><b>Er korrekturen, som den skal være?</b><p>Tjek logo, farver, tekst og stavning. Det, I godkender her, er det, der bliver produceret – vi kan ikke rette efter godkendelsen.</p><input type="text" name="by" aria-label="Dit navn" placeholder="Dit navn" required maxlength="120" style="max-width:300px"><br><button class="btn btn-signal">Ja, korrekturen er godkendt</button> <a class="btn btn-ghost" href="mailto:info@logomarketing.dk?subject='+encodeURIComponent('Rettelser til korrektur – '+q.org)+'">Vi har rettelser</a><div class="msg" role="alert"></div></form>':'';
+    const korrektur=p?(p.pdf?vis(p):'<a href="'+fil(p)+'" target="_blank" rel="noopener" class="proofimg"><img src="'+fil(p)+'" alt="Korrektur v'+p.version+'"></a>'):'';
     const steps=[
-      {t:'Tilbud accepteret', done:true, cur:false, s:acc?dfy(acc):''},
-      {t:'Korrektur sendt til jer', done:idx>=0, cur:idx<=0, s:idx<=0?(proof?'Korrektur v'+pv+' er klar herunder.'+(pApproved?'':' Kig den grundigt igennem og godkend den nederst i dette trin.'):'Vi laver en korrektur af jeres design og lægger den her, så snart den er klar – I får besked på mail.'):'Version '+pv+' sendt.', extra:idx<=0?proofView+approveBox:''},
-      {t:'Korrektur godkendt', done:idx>=1, cur:idx===1, s:pApproved?'Godkendt af '+esc(st.proof_approved_by||'jer')+' '+dfy(new Date(st.proof_approved_at))+'.'+(idx===1?' Tak! Vi sætter produktionen i gang hos fabrikken.':''):idx>=1?'Godkendt af jer.':'Afventer jeres godkendelse.'},
-      {t:'I produktion', done:idx>=2, cur:idx===2, s:idx>=2?('Sat i produktion'+(ord?' '+df(ord):'')+'.'+(idx===2?(eta?' Forventes hos os i Aulum <b style="display:inline">'+df(eta)+'</b>.':' Vi opdaterer med forventet dato, så snart fabrikken har bekræftet.'):'')):'Typisk 4–6 uger fra godkendt korrektur.'},
-      {t:'Modtaget i Aulum', done:idx>=3, cur:idx===3, s:idx>=3?'Varerne er kommet hjem, og vi tjekker tryk og farver igennem.':'Vi kvalitetstjekker alt, før det sendes videre.'},
-      {t:'Leveret til jer', done:idx>=4, cur:idx===4, s:idx>=4?'Afleveret til jer. God fornøjelse'+(ev?' til '+df(ev):'')+'!':(ev?'Klar inden jeres arrangement '+df(ev)+'.':'')},
+      {t:'Tilbud accepteret',done:true,s:dfy(o.acceptedAt)},
+      {t:p||idx>0?'Korrektur sendt til jer':'Korrektur',done:idx>0,cur:idx===0,s:idx===0?(p?'Korrektur v'+p.version+' er klar herunder. Kig den grundigt igennem og godkend den nederst i dette trin.':'Vi laver en korrektur af jeres design og lægger den her, så snart den er klar – I får besked på mail.'):(p?'Version '+p.version+' sendt.':''),extra:idx===0?korrektur+godkend:(p&&p.pdf?vis(p):'')},
+      {t:'Korrektur godkendt',done:idx>=1,cur:idx===1,s:idx<1?'Afventer jeres godkendelse.':(o.proofApprovedAt?'Godkendt af '+esc(o.proofApprovedBy||'jer')+' '+dfy(o.proofApprovedAt)+'.':'Godkendt af jer.')+(idx===1?' Tak! Vi sætter produktionen i gang hos fabrikken.':'')},
+      {t:'I produktion',done:idx>=2,cur:idx===2,s:idx>=2?'Sat i produktion'+(o.orderedAt?' '+df(o.orderedAt):'')+'.'+(idx===2?(o.etaDate?' Forventes hos os i Aulum <b style="display:inline">'+df(o.etaDate)+'</b>.':' Vi opdaterer med forventet dato, så snart fabrikken har bekræftet.'):''):'Typisk 4–6 uger fra godkendt korrektur.'},
+      {t:'Modtaget i Aulum',done:idx>=3,cur:idx===3,s:idx>=3?'Varerne er kommet hjem, og vi tjekker tryk og farver igennem.':'Vi kvalitetstjekker alt, før det sendes videre.'},
+      {t:'Leveret til jer',done:idx>=4,cur:idx===4,s:idx>=4?'Afleveret til jer. God fornøjelse'+(o.eventDate?' til '+df(o.eventDate):'')+'!':''},
     ];
-    window.__proofTop=(proof&&pApproved&&!isPdf)?'<div class="mock"><img src="'+esc(proof)+'" alt="Godkendt korrektur"><span class="cap ok">✓ Godkendt korrektur v'+pv+' – det her går i produktion</span></div>':'';
-    const upd=st.updated_at?new Date(st.updated_at):null;
-    track='<div class="track"><h2>Sådan går det med jeres ordre</h2><p class="sub">'+(ev?'Jeres arrangement: <b>'+dfy(ev)+'</b> · ':'')+'Siden her opdateres løbende – gem linket.</p><ul class="otl">'+
-      steps.map(x=>'<li class="'+(x.done&&!x.cur?'done':x.cur?'cur':'pend')+'"><span class="odot">'+(x.done&&!x.cur?'✓':'')+'</span><div><b>'+x.t+'</b><small>'+x.s+'</small>'+(x.extra||'')+'</div></li>').join('')+
-      '</ul><p class="foot">'+(upd?'Sidst opdateret '+upd.toLocaleDateString('da-DK',{day:'numeric',month:'long'})+'. ':'')+'Spørgsmål? Ring 97 47 31 78 eller svar på vores mail.</p></div>';
+    const betaling=o.invoice==='betalt'?'Fakturaen er betalt. Tak!':o.invoice==='sendt'?'Fakturaen er sendt på mail.':'';
+    return '<div class="track"><h2>Sådan går det med jeres ordre</h2><p class="sub">'+(o.eventDate?'Jeres arrangement: <b>'+dfy(o.eventDate)+'</b> · ':'')+'Siden her opdateres løbende – gem linket.</p><ul class="otl">'+
+      steps.map(x=>'<li class="'+(x.cur?'cur':x.done?'done':'pend')+'"><span class="odot">'+(x.done&&!x.cur?'✓':'')+'</span><div><b>'+x.t+'</b><small>'+x.s+'</small>'+(x.extra||'')+'</div></li>').join('')+
+      '</ul><p class="foot">'+(betaling?betaling+' ':'')+'Sidst opdateret '+df(o.updatedAt)+'. Spørgsmål? Ring 97 47 31 78 eller svar på vores mail.</p></div>';
   }
 
-  app.innerHTML=
-    (accepted&&window.__proofTop?window.__proofTop:(q.mockup_url?'<div class="mock"><img src="'+esc(q.mockup_url)+'" alt="Mockup"><span class="cap">'+(accepted?'Mockup fra tilbuddet – den endelige korrektur ligger under "Korrektur sendt til jer"':'Mockup')+'</span></div>':''))+
-    '<p class="eyebrow">'+(accepted?'Jeres ordre':'Tilbud')+' · '+esc(q.org)+'</p><h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:.4rem 0 1rem">'+(q.contact_name?'Hej '+esc(q.contact_name.split(' ')[0])+'.':'Hej.')+'</h1>'+
-    (accepted?track+'<details class="qsum"><summary>Se det accepterede tilbud</summary>':'<p style="color:var(--muted);max-width:60ch;line-height:1.6">'+esc(q.intro||'').replace(/\n/g,'<br>')+'</p>')+
-    '<table class="qt" style="margin-top:1.4rem"><thead><tr><th>Beskrivelse</th><th class="r">Antal</th><th class="r">Stk.</th><th class="r">I alt</th></tr></thead><tbody>'+
-    lines.map(x=>'<tr><td>'+esc(x.title)+'</td><td class="r num">'+(+x.qty||0)+'</td><td class="r num">'+fmt(x.unit)+'</td><td class="r num">'+fmt((+x.qty||0)*(+x.unit||0))+'</td></tr>').join('')+
-    (ship?'<tr><td>Fragt</td><td></td><td></td><td class="r num">'+fmt(ship)+'</td></tr>':'')+
-    '<tr class="tot"><td colspan="3">I alt ekskl. moms</td><td class="r num">'+fmt(tot)+'</td></tr>'+
-    '<tr><td colspan="3" style="color:var(--muted);border-bottom:0">Moms 25 %</td><td class="r num" style="color:var(--muted);border-bottom:0">'+fmt(moms)+'</td></tr>'+
-    '<tr><td colspan="3" style="border-bottom:0">I alt inkl. moms</td><td class="r num" style="border-bottom:0">'+fmt(tot+moms)+'</td></tr></tbody></table>'+
-    '<dl class="kv" style="margin-top:1.4rem"><dt>Levering</dt><dd>'+esc(q.delivery_text||'Bekræftes ved godkendt korrektur')+'</dd><dt>Betaling</dt><dd>Faktura ved bekræftet ordre, 8 dages betalingsfrist</dd><dt>Gyldigt til</dt><dd>'+(q.valid_until?new Date(q.valid_until).toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'}):'–')+'</dd></dl>'+
-    (accepted?'</details>':
-     expired?'<div class="state bad">Tilbuddet er udløbet. Skriv til os, så fornyer vi det – priserne har sjældent ændret sig.</div>':
-     '<div class="accept" id="acc"><b>Vil I gå videre?</b><p style="color:var(--muted);font-size:.92rem;margin-top:.3rem">Skriv dit navn og tryk på knappen. Det er ikke en betaling – vi sender først en korrektur, I skal godkende, før noget går i produktion.</p><input type="text" id="accName" placeholder="Dit navn" style="max-width:320px"><br><button class="btn btn-signal" id="accBtn">Ja, vi accepterer tilbuddet</button><div id="accMsg"></div></div>')+
-    (accepted?'':'<p style="margin-top:1.4rem;font-size:.9rem;color:var(--muted)">Spørgsmål eller ændringer? Svar på mailen, eller ring 97 47 31 78.</p>');
-  const ab=$('#aprBtn'); if(ab) ab.onclick=async()=>{const n=$('#aprName').value.trim(); if(!n){$('#aprMsg').innerHTML='<div class="state bad">Skriv lige dit navn først.</div>';return} if(!confirm('Godkend korrekturen som den er? Vi producerer præcis det, der er vist.')) return; ab.disabled=true;
-    const {data,error}=await sb.rpc('approve_proof',{p_code:code,p_name:n});
-    if(error||!data||!data.ok){$('#aprMsg').innerHTML='<div class="state bad">'+esc(data?.error||error?.message||'Noget gik galt')+'</div>'; ab.disabled=false; return}
-    $('#apr').innerHTML='<div class="state ok">Tak, '+esc(n)+'! Korrekturen er godkendt, og vi sætter produktionen i gang.</div>'; setTimeout(()=>location.reload(),1800)};
-  const b=$('#accBtn'); if(b) b.onclick=async()=>{const n=$('#accName').value.trim(); if(!n){$('#accMsg').innerHTML='<div class="state bad">Skriv lige dit navn først.</div>';return} b.disabled=true;
-    const {data,error}=await sb.rpc('accept_quote',{p_code:code,p_name:n});
-    if(error||!data||!data.ok){$('#accMsg').innerHTML='<div class="state bad">'+esc(data?.error||error?.message||'Noget gik galt')+'</div>'; b.disabled=false; return}
-    $('#acc').innerHTML='<div class="state ok">Tak, '+esc(n)+'! Tilbuddet er accepteret. Vi sender korrektur til godkendelse inden for 2 hverdage.</div>'; setTimeout(()=>location.reload(),1800)};
+  function tegn(q,besked){
+    const o=q.order, ordre=!!o, p=o&&o.proof, m=q.mockup;
+    document.title=(ordre?'Jeres ordre – ':'Tilbud til ')+q.org+' – LogoMarketing';
+    const top=p&&o.proofApprovedAt&&!p.pdf?'<div class="mock"><img src="'+fil(p)+'" alt="Godkendt korrektur"><span class="cap ok">✓ Godkendt korrektur v'+p.version+' – det her går i produktion</span></div>'
+      :m?(m.pdf?vis(m).replace('Åbn PDF','Åbn mockup (PDF)'):'<div class="mock"><img src="'+fil(m)+'" alt="Mockup"><span class="cap">'+(ordre?'Mockup fra tilbuddet – den endelige korrektur ligger i tidslinjen herunder':'Mockup')+'</span></div>'):'';
+    const tabel='<table class="qt" style="margin-top:1.4rem"><thead><tr><th>Beskrivelse</th><th class="r">Antal</th><th class="r">Stk.</th><th class="r">I alt</th></tr></thead><tbody>'+
+      q.lines.map(x=>'<tr><td>'+esc(x.title)+'</td><td class="r num">'+x.qty+'</td><td class="r num st">'+fmt(x.unitOre)+'</td><td class="r num">'+fmt(x.qty*x.unitOre)+'</td></tr>').join('')+
+      (q.shippingOre?'<tr><td>Fragt</td><td></td><td class="st"></td><td class="r num">'+fmt(q.shippingOre)+'</td></tr>':'')+
+      [['tot','I alt ekskl. moms',q.netOre],['','Moms 25 %',q.vatOre],['','I alt inkl. moms',q.totalOre]].map(([c,t,n])=>'<tr class="'+c+'"><td colspan="2"'+(c?'':' style="border-bottom:0"')+'>'+t+'</td><td class="st"'+(c?'':' style="border-bottom:0"')+'></td><td class="r num"'+(c?'':' style="border-bottom:0"')+'>'+fmt(n)+'</td></tr>').join('')+'</tbody></table>'+
+      '<dl class="kv" style="margin-top:1.4rem"><dt>Levering</dt><dd>'+esc(q.deliveryText||'Bekræftes ved godkendt korrektur')+'</dd><dt>Betaling</dt><dd>Faktura, når korrekturen er godkendt, 8 dages betalingsfrist</dd>'+(ordre?'':'<dt>Gyldigt til</dt><dd>'+(q.validUntil?dfy(q.validUntil):'–')+'</dd>')+'</dl>';
+    const ja='<label style="display:block;font-size:.86rem;font-weight:600;margin-top:.6rem">Dit navn<input type="text" name="by" required maxlength="120" autocomplete="name" style="max-width:320px;display:block"></label>';
+    const handling={
+      aaben:'<form class="accept" data-handling="ja"><b>Vil I gå videre?</b><p style="color:var(--muted);font-size:.92rem;margin-top:.3rem">Udfyld felterne, og tryk på knappen. Det er ikke en betaling – vi sender først en korrektur, I skal godkende, før noget går i produktion.</p>'+faktura(q)+ja+'<button class="btn btn-signal">Ja, vi accepterer tilbuddet</button><div class="msg" role="alert"></div></form>',
+      aendret:'<form class="accept" data-handling="ja"><b>Tilbuddet er ændret</b><p style="color:var(--muted);font-size:.92rem;margin-top:.3rem">Vi har rettet tilbuddet, efter I sagde ja. Se det igennem herover, og sig ja til det nye.</p>'+ja+'<button class="btn btn-signal">Ja, vi accepterer ændringen</button><div class="msg" role="alert"></div></form>',
+      udloebet:'<div class="state bad">Tilbuddet er udløbet. Skriv til os, så fornyer vi det – priserne har sjældent ændret sig.</div>',
+      lukket:'<div class="state bad">Tilbuddet er lukket. Skriv eller ring til os, hvis I stadig er interesserede.</div>',
+      ikke_sendt:'<div class="state bad">Tilbuddet er ikke færdigt endnu. Vi sender jer en mail, når det er klar.</div>',
+    }[q.state]||'';
+    const mangler=q.state==='ordre'&&q.billing.needed?'<form class="accept" data-handling="faktura"><b>Vi mangler oplysninger til fakturaen</b>'+faktura(q)+'<button class="btn btn-signal">Gem</button><div class="msg" role="alert"></div></form>':'';
+    app.innerHTML=(besked?'<div class="state ok" role="status" style="margin:0 0 1.4rem">'+esc(besked)+'</div>':'')+top+
+      '<p class="eyebrow">'+(ordre?'Jeres ordre':'Tilbud')+' · '+esc(q.org)+'</p><h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:.4rem 0 1rem">'+(q.contactName?'Hej '+esc(q.contactName.split(' ')[0])+'.':'Hej.')+'</h1>'+
+      (q.state==='ordre'?mangler+tidslinje(q)+'<details class="qsum"><summary>Se det accepterede tilbud</summary>'+tabel+'</details>'
+        :'<p style="color:var(--muted);max-width:60ch;line-height:1.6">'+(ordre?'':esc(q.intro||'').replace(/\n/g,'<br>'))+'</p>'+tabel+handling+(ordre?tidslinje(q):'<p style="margin-top:1.4rem;font-size:.9rem;color:var(--muted)">Spørgsmål eller ændringer? Svar på mailen, eller ring 97 47 31 78.</p>'));
+    app.querySelectorAll('form[data-handling]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();send(f,q)}));
+  }
+
+  async function send(f,q){
+    const h=f.dataset.handling, by=(f.elements.by?.value||'').trim(), msg=f.querySelector('.msg'), knap=f.querySelector('button');
+    const fejl=t=>{msg.innerHTML='<div class="state bad">'+esc(t)+'</div>'};
+    if(f.elements.by&&!by) return fejl('Skriv lige dit navn først.');
+    if(h==='godkend'&&!confirm('Godkend korrekturen som den er? Vi producerer præcis det, der er vist.')) return;
+    const data={version:q.version,by}; if(h==='godkend') data.fileId=q.order.proof.id;
+    FELTER.forEach(id=>{const el=f.querySelector('#'+id); if(el&&el.value.trim()) data[id]=el.value.trim()});
+    knap.disabled=true; msg.innerHTML='';
+    const r=await kald(h,data);
+    if(!r.q){ knap.disabled=false; return fejl(r.fejl); }
+    tegn(r.q,{ja:'Tak, '+by+'! '+(q.state==='aendret'?'Ændringen er accepteret.':'Tilbuddet er accepteret. Vi sender korrektur til godkendelse inden for 2 hverdage.'),godkend:'Tak, '+by+'! Korrekturen er godkendt, og vi sætter produktionen i gang.',faktura:'Tak! Vi har nu alt, vi skal bruge til fakturaen.'}[h]);
+    scrollTo({top:0,behavior:'smooth'});
+  }
+
+  if(!code||code==='t'){ app.innerHTML='<p>Der mangler en tilbudskode i linket.</p>'; return; }
+  kald('vis').then(r=>{
+    if(r.q) return tegn(r.q);
+    app.innerHTML=r.status===404?'<h2>Vi kunne ikke finde tilbuddet</h2><p style="color:var(--muted);margin-top:.6rem">Tjek linket, eller skriv til '+MAIL+'.</p>':'<p>'+esc(r.fejl)+'</p>';
+  });
 })();
 </script>
 </body>
