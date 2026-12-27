@@ -18,7 +18,7 @@ PAGES = {
    "Reklametelt 3×3 eller 3×6 m med jeres design på tag og vægge. Fra 4.999 kr. ekskl. moms med transporttaske og designopsætning. Gratis mockup inden 2 hverdage.",
    "Reklametelte med jeres logo – én pris, ingen tillæg"),
  "laser": ("/dogtags/", "Dogtags med logo – lasergraveret i Aulum | LogoMarketing",
-   "Dogtags i rustfrit stål, lasergraveret på egne maskiner i Aulum. Logo, navn og nummer på hvert stykke uden merpris. Fra 20 stk. Korrektur inden 2 hverdage.",
+   "Dogtags i metal, lasergraveret på egne maskiner i Aulum. Logo, navn og nummer på hvert stykke uden merpris. Fra 20 stk. Korrektur inden 2 hverdage.",
    "Dogtags med logo – graveret her, ikke trykt derude"),
  "merch": ("/merchandise/", "Merchandise med logo til foreninger og virksomheder | LogoMarketing",
    "Patches, halsedisser, solbriller, beachflag, roll-ups, kuglepenne og meget mere med jeres logo. Én kontakt, én mockup og ét samlet tilbud.",
