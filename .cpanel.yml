@@ -5,5 +5,5 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/halsedis/logomarketing.dk/
-    - /bin/cp -R index.html admin.html .htaccess robots.txt sitemap.xml $DEPLOYPATH
+    - /bin/cp -R index.html admin.html .htaccess robots.txt sitemap.xml nytaarsknald-2027.html $DEPLOYPATH
     - /bin/cp -R t assets reklametelte dogtags merchandise foreninger handelsbetingelser $DEPLOYPATH
